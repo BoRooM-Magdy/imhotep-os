@@ -1,111 +1,139 @@
 <div align="center">
-  <img src="https://via.placeholder.com/150/094771/FFFFFF?text=Imhotep+OS" alt="Imhotep OS Logo" width="120" height="120" />
-  <h1>𓂀 Imhotep OS</h1>
-  <p><b>The Ultimate AI Operating System & Developer Environment</b></p>
-
+  <img src="build/icon.png" alt="Imhotep OS logo" width="112" height="112" />
+  <h1>Imhotep OS</h1>
+  <p><b>Local-first AI engineering studio for the desktop</b></p>
   <p>
-    <img src="https://img.shields.io/badge/Electron-43.1.1-47848F?style=for-the-badge&logo=electron&logoColor=white" alt="Electron" />
-    <img src="https://img.shields.io/badge/React-18.3.1-61DAFB?style=for-the-badge&logo=react&logoColor=black" alt="React" />
-    <img src="https://img.shields.io/badge/TypeScript-5.x-3178C6?style=for-the-badge&logo=typescript&logoColor=white" alt="TypeScript" />
-    <img src="https://img.shields.io/badge/AI_Agent-Powered-FF3366?style=for-the-badge" alt="AI Agent" />
+    <img src="https://img.shields.io/badge/Electron-43-47848F?style=flat-square&logo=electron&logoColor=white" alt="Electron" />
+    <img src="https://img.shields.io/badge/React-18.3-61DAFB?style=flat-square&logo=react&logoColor=black" alt="React" />
+    <img src="https://img.shields.io/badge/Vite-6-646CFF?style=flat-square&logo=vite&logoColor=white" alt="Vite" />
+    <img src="https://img.shields.io/badge/Tailwind_CSS-4-06B6D4?style=flat-square&logo=tailwindcss&logoColor=white" alt="Tailwind CSS" />
   </p>
 </div>
 
----
+## What it is
 
-## ⚡ Overview
+Imhotep OS is a Windows desktop IDE built on Electron + React. It combines a
+Monaco code editor, an integrated terminal, git tools, a local Run Studio with
+simulator preview, an AI chat assistant (Gemini, OpenRouter, Ollama, LM Studio),
+and a Windows-only "OS Agent" that can capture the screen and drive the mouse
+and keyboard.
 
-**Imhotep OS** is not just another code editor—it is an **Autonomous Operating System Agent** built specifically for developers. Designed to compete with VS Code and Cursor, Imhotep OS bridges the gap between a traditional IDE and a fully autonomous AI agent. 
+## Features (as implemented today)
 
-It doesn't just autocomplete your code; it can **take control of your computer**, interact with desktop applications (like Photoshop, Premiere, or browsers), directly edit your Abstract Syntax Trees (AST), and search your entire local vector workspace in milliseconds.
+- **Editor:** Monaco (VS Code core) with tabs, file explorer, search and
+  replace, project outline, Problems panel, command palette, and background
+  `tsc --watch` diagnostics.
+- **Terminal:** real PTY (xterm.js + node-pty) on PowerShell (Windows) or bash.
+- **Git:** status, log, blame, diff, branches, checkout/create branch, commit,
+  push, pull, fetch, init. All commands run through `execFile` argument arrays,
+  never through shell string interpolation.
+- **Run Studio:** detects the project type (Node/React/Vite, Next, Python,
+  Flutter, static sites, etc.), serves a local dashboard, runs whitelisted
+  project commands, and previews the result in a simulator panel.
+- **AI:** OpenRouter and Google Gemini models plus local Ollama / LM Studio
+  discovery. API keys are stored encrypted by the OS (see Security).
+- **OS Agent (Windows only):** screenshot capture and a fixed set of mouse and
+  keyboard actions (`mouse_move`, `left_click`, `right_click`, `type_text`,
+  `press_key`). Shell commands always require an explicit confirmation dialog.
+- **Plugins:** local JS plugins stored under `<userData>/plugins`. Every plugin
+  (and every change to one) must be approved by the user in a dialog before it
+  is handed to the renderer.
+- **Sign-in:** a local profile (name or email, no password, stays on device)
+  works out of the box. Google OAuth is optional and only enabled when a
+  Google OAuth client ID is configured for this install.
+- **Project-bound chat history:** stored in `<project>/.imhotep/chat.json`.
 
----
+## Not implemented yet
 
-## 🔥 Monumental Features
+The following are design ideas from earlier documents, not shipped features:
+direct AST editing, vector/semantic RAG or embeddings, a Python/FastAPI local
+gateway, SQLite checkpoints, multi-agent "swarm" orchestration, and a Rust/Tauri
+shell. See [ARCHITECTURE.md](ARCHITECTURE.md) for the accurate picture.
 
-### 🤖 1. The OS Agent (Computer Use)
-Turn on **Agent Mode** and Imhotep becomes a digital human. 
-- **Vision Grid System:** Imhotep captures a screenshot of your machine, injects a highly precise red/green coordinate grid over the image, and feeds it to Vision Models (like Gemini 1.5 Pro or Claude 3.5 Sonnet).
-- **Zero-Dependency Mouse/Keyboard:** Using natively injected C# and PowerShell, Imhotep takes complete control of the mouse and keyboard to interact with *any* Windows application with pinpoint accuracy.
+## Getting started
 
-### 🧠 2. Direct AST Code Editing
-Traditional AI editors simulate typing or force you to copy-paste. Imhotep OS uses direct AST (`read_file`, `write_file`, `replace_in_file`) tools. The AI edits your codebase directly in the background at lightning speed.
+Requirements: Node.js 18+ (tested on Node 24), npm, Windows for the OS Agent.
 
-### 🔎 3. Project-Wide Memory & RAG
-Working on a massive 1000-file project? The Agent uses native `search_files` tools to index and find exact keyword matches across your entire directory structure, injecting only the relevant context into its prompt to avoid token bloat.
+```bash
+npm install
+npm run verify      # typecheck + lint + tests
+```
 
-### 🌐 4. Unrestricted AI Connectivity
-- **Native Google Gemini:** Direct API integration means you can use Gemini 1.5 Pro/Flash for free, without paying gateway fees.
-- **OpenRouter Gateway:** Instantly connect to GPT-4o, Claude 3.5 Sonnet, or Llama 3 via OpenRouter.
-- **Local AI Auto-Boot:** Click "Scan Local Models" and Imhotep will automatically find and silently boot `Ollama` and `LM Studio` servers in the background.
+### Development
 
-### 💻 5. Enterprise-Grade Editor
-Powered by **Monaco Editor** (the core of VS Code), featuring:
-- Live File Tree & Workspace Explorer
-- Integrated Command Palette (`Ctrl+P` / `Cmd+P`)
-- Outline & Symbol Parsing Panel
-- Problems & Linting Panel
-- Fully customized kinetic UI/UX
+```bash
+npm run dev         # Vite dev server on http://localhost:5173
+```
 
----
+In a second terminal (PowerShell):
 
-## 🛠️ Architecture
+```powershell
+$env:NODE_ENV='development'; npm run electron:start
+```
 
-Imhotep OS relies on a secure **Electron Inter-Process Communication (IPC)** bridge:
-- **Renderer (`App.tsx`):** Handles the Agentic Loop, UI state, Monaco instances, and LLM payloads.
-- **Main (`main.cjs`):** Bypasses Node.js limitations by executing pure Windows API calls via PowerShell for instant mouse/keyboard events, ensuring zero `node-gyp` native build errors.
+### Production build
 
----
+```bash
+npm run build       # renderer bundle into dist/
+npm run electron:start
+npm run dist        # NSIS installer into release/Imhotep_OS_Setup.exe
+```
 
-## 🚀 Getting Started
+## Scripts
 
-### Prerequisites
-- Node.js 18+
-- Windows OS (for OS Agent mouse/keyboard features)
-- An API Key (Google AI Studio or OpenRouter) or Local Ollama
+| Script | Purpose |
+| --- | --- |
+| `npm run dev` | Vite dev server |
+| `npm run build` | Production renderer build |
+| `npm run electron:start` | Launch Electron (loads `dist/` unless `NODE_ENV=development`) |
+| `npm run typecheck` | `tsc --noEmit` with strict mode |
+| `npm run lint` | ESLint for Electron main/preload code and tests |
+| `npm test` | `node --test` unit + integration tests (security helpers, IPC handlers with a fake Electron, Run Studio server) |
+| `npm run test:e2e` | Launch the built Electron app with an isolated profile and drive it over CDP (requires `npm run build` first) |
+| `npm run verify` | typecheck + lint + test |
+| `npm run dist` | Build renderer and package the Windows installer |
 
-### Installation
+## Security and privacy
 
-1. **Clone the repository:**
-   ```bash
-   git clone https://github.com/yourusername/imhotep-os.git
-   cd imhotep-os
-   ```
+- **API keys** are encrypted with Electron `safeStorage` (Windows DPAPI,
+  macOS Keychain, Linux libsecret) and written to `<userData>/secrets.json`.
+  The renderer receives them over IPC and keeps them in memory. Legacy
+  `localStorage` keys are migrated into the vault on first launch and removed.
+  `localStorage` is only used as a fallback when the app runs in a plain browser.
+- **IPC hardening:** every handler checks that the call comes from the main
+  frame of a trusted Imhotep window. Iframes and embedded webviews are rejected.
+- **Window hardening:** navigation away from the app bundle is blocked, new
+  windows are denied (http/https links open in the system browser), and the
+  preview window only accepts loopback URLs with sandboxing enabled and no
+  preload script.
+- **Run Studio server:** binds to loopback, requires a per-session random token
+  on every `/__api/*` request, rejects non-loopback Host headers, confines
+  static files to the served folder, and only runs commands detected for the
+  current project.
+- **OS Agent:** PowerShell is invoked with a static script and inputs passed
+  through base64 environment variables, so user/AI text is never interpolated
+  into code. Shell commands prompt the user for approval first.
+- **Google OAuth** has no built-in client ID. To enable it, set the
+  `GOOGLE_CLIENT_ID` environment variable or create
+  `<userData>/config.json` with `{ "googleClientId": "..." }` and register
+  `http://127.0.0.1:8440/callback` as an authorized redirect URI.
 
-2. **Install dependencies:**
-   ```bash
-   npm install
-   ```
+## Project layout
 
-3. **Run in Development Mode:**
-   ```bash
-   npm run dev
-   ```
+```
+electron/
+  main.cjs            app lifecycle + window creation + IPC wiring
+  preload.cjs         contextBridge API exposed as window.electronAPI
+  run-studio.cjs      project detection, dashboard, run/simulator servers
+  lib/security.cjs    trusted-sender checks, URL/path/HTML helpers
+  ipc/                one module per IPC domain (fs, git, terminal, ...)
+src/
+  app/App.tsx         main renderer UI
+  app/components/     ModelsHub, SettingsPanel, TerminalPanel, ...
+  app/utils/          osAgent tool loop and helpers
+tests/                node:test unit tests
+```
 
-4. **Build the Production Executable:**
-   ```bash
-   npm run dist
-   ```
-   *The installer will be generated in the `release/` folder.*
+## License and credits
 
----
-
-## 🎮 How to use the OS Agent
-
-1. Launch Imhotep OS.
-2. Select a Vision-capable model (e.g., **Gemini 1.5 Pro**).
-3. Toggle the **🤖 OS Agent: ON** button above the chat input.
-4. Type a command: *"Open Notepad and write a python script"* or *"Click on the Google Chrome icon on my desktop"*.
-5. Sit back and watch Imhotep take over your screen.
-
----
-
-## 🛡️ Security & Privacy
-Imhotep OS stores your API keys strictly in **local storage**. The OS Agent actions are executed locally on your machine. Always monitor the Agent while it controls your mouse/keyboard.
-
----
-
-<div align="center">
-  <b>Built with passion and radical architecture by BoRooM & Imhotep AI</b><br>
-  <i>"Writing code is good. Having the code write itself is Imhotep."</i>
-</div>
+See [ATTRIBUTIONS.md](ATTRIBUTIONS.md). Built by BoRooM & Imhotep AI.

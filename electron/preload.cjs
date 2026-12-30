@@ -77,6 +77,10 @@ contextBridge.exposeInMainWorld('electronAPI', {
   closeWindow: () => ipcRenderer.invoke('close-window'),
   openPreviewWindow: (url) => ipcRenderer.invoke('open-preview-window', url),
 
+  // Secrets (stored encrypted via the OS keychain / DPAPI, never in localStorage)
+  getSecrets: () => ipcRenderer.invoke('secrets-get-all'),
+  setSecret: (key, value) => ipcRenderer.invoke('secrets-set', key, value),
+
   // Auth
   getSystemSpecs: () => ipcRenderer.invoke('get-system-specs'),
   startLocalServers: () => ipcRenderer.invoke('start-local-servers'),

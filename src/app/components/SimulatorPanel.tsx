@@ -74,21 +74,21 @@ export default function SimulatorPanel({ open, onClose, url }: Props) {
       {/* Title bar */}
       <div 
         onMouseDown={handleMouseDown}
-        className="h-[38px] bg-[#1a1c24] flex items-center px-4 cursor-move shrink-0 border-b relative"
+        className="h-[38px] bg-[var(--brand-surface-3)] flex items-center px-4 cursor-move shrink-0 border-b relative"
         style={{ borderColor: 'rgba(255,255,255,0.05)' }}
       >
         <div className="flex gap-2 z-10">
-          <button onClick={onClose} className="w-3 h-3 rounded-full bg-[#ff5f56] hover:bg-[#ff4444] transition-colors" />
+          <button onClick={onClose} className="w-3 h-3 rounded-full bg-[#ff5f56] hover:bg-[var(--brand-danger)] transition-colors" />
           <div className="w-3 h-3 rounded-full bg-[#ffbd2e]" />
           <div className="w-3 h-3 rounded-full bg-[#27c93f]" />
         </div>
         <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
-          <span className="text-[12px] font-semibold text-[#888899]">iPhone 16 Pro · iOS 18.5</span>
+          <span className="text-[12px] font-semibold text-[var(--brand-text-muted)]">iPhone 16 Pro · iOS 18.5</span>
         </div>
       </div>
 
       {/* iPhone Body */}
-      <div className="flex-1 bg-black relative border-[14px] border-[#090a0c]" style={{ borderRadius: '0 0 42px 42px' }}>
+      <div className="flex-1 bg-black relative border-[14px] border-[var(--brand-ink-deep)]" style={{ borderRadius: '0 0 42px 42px' }}>
         
         {/* Webview */}
         <div className="w-full h-full rounded-[28px] overflow-hidden relative">

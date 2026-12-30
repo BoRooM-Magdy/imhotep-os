@@ -26,7 +26,7 @@ function kindIcon(kind: number) {
     23: { icon: "E", color: "#4EC9B0" },  // Event
     25: { icon: "T", color: "#4EC9B0" },  // TypeParameter
   };
-  return icons[kind] || { icon: "o", color: "#cccccc" };
+  return icons[kind] || { icon: "o", color: "var(--brand-text)" };
 }
 
 function SymbolRow({ item, depth, onGoto }: { item: SymbolItem; depth: number; onGoto: (line: number) => void }) {
@@ -37,12 +37,12 @@ function SymbolRow({ item, depth, onGoto }: { item: SymbolItem; depth: number; o
   return (
     <div>
       <div
-        className="flex items-center gap-1 py-[2px] px-2 cursor-pointer hover:bg-[#2a2d2e] group"
+        className="flex items-center gap-1 py-[2px] px-2 cursor-pointer hover:bg-[var(--brand-surface-3)] group"
         style={{ paddingLeft: depth * 14 + 8 }}
         onClick={() => { if (hasChildren) setOpen(o => !o); else onGoto(item.startLine); }}
       >
         {hasChildren ? (
-          <svg width="10" height="10" viewBox="0 0 10 10" fill="none" className="shrink-0 text-[#cccccc]">
+          <svg aria-hidden="true" width="10" height="10" viewBox="0 0 10 10" fill="none" className="shrink-0 text-[var(--brand-text)]">
             {open
               ? <polyline points="2,3 5,7 8,3" stroke="currentColor" strokeWidth="1.5" fill="none"/>
               : <polyline points="3,2 7,5 3,8" stroke="currentColor" strokeWidth="1.5" fill="none"/>}
@@ -50,7 +50,7 @@ function SymbolRow({ item, depth, onGoto }: { item: SymbolItem; depth: number; o
         ) : <span style={{ width: 10, display: "inline-block" }} />}
         <span className="text-[11px] font-bold px-0.5 rounded" style={{ color, fontFamily: "monospace", fontSize: 10 }}>{icon}</span>
         <span
-          className="text-[12px] truncate flex-1 text-[#cccccc] group-hover:text-white"
+          className="text-[12px] truncate flex-1 text-[var(--brand-text)] group-hover:text-white"
           onClick={e => { e.stopPropagation(); onGoto(item.startLine); }}
         >
           {item.name}
@@ -123,14 +123,14 @@ export default function OutlinePanel({ code, language, onGoToLine }: Props) {
 
   return (
     <div className="flex flex-col h-full overflow-hidden">
-      <div className="px-3 py-2 border-b text-[10px] uppercase tracking-widest text-[#6b6b80]" style={{ borderColor: "rgba(255,255,255,0.06)" }}>
+      <div className="px-3 py-2 border-b text-[11px] uppercase tracking-widest text-[var(--brand-text-muted)]" style={{ borderColor: "rgba(255,255,255,0.06)" }}>
         Outline
       </div>
       <div className="flex-1 overflow-y-auto" style={{ scrollbarWidth: "thin" }}>
         {loading ? (
-          <div className="text-[11px] text-[#6b6b80] px-3 py-4">Parsing...</div>
+          <div className="text-[11px] text-[var(--brand-text-muted)] px-3 py-4">Parsing...</div>
         ) : symbols.length === 0 ? (
-          <div className="text-[11px] text-[#6b6b80] px-3 py-4">No symbols found</div>
+          <div className="text-[11px] text-[var(--brand-text-muted)] px-3 py-4">No symbols found</div>
         ) : (
           symbols.map((s, i) => <SymbolRow key={i} item={s} depth={0} onGoto={gotoLine} />)
         )}

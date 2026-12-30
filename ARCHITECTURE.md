@@ -1,49 +1,168 @@
-# 🇪🇬 Imhotep-OS: The Sovereign Native AI Agent Studio
-**Project Overview & Master Architecture Document**
+# Imhotep OS — Architecture
 
-## 1. What is Imhotep-OS? (The Core Concept)
-**Imhotep-OS** is a **Standalone, Cross-Platform Desktop Application (Windows, macOS, Linux)**. It is NOT a web application, and it is NOT a VS Code extension. 
-It is a "Sovereign AI Agent Operating System" built to completely replace traditional IDEs (like Cursor or Windsurf) and browser-based AI chats. It is installed on the user's machine (via `.exe`, `.dmg`, `.deb`) and operates as a local, fully autonomous AI software engineering team.
+This document describes what is **actually implemented** in the repository and
+separates it from earlier design ideas that are not built yet.
 
-## 2. Tech Stack (The Engine)
-* **Desktop Shell & Backend:** `Rust` + `Tauri v2` (Chosen over Electron for extreme performance, low RAM usage, and native OS integration). *(Note: Currently prototyping in Electron, but architecture must be decoupled for Tauri migration).*
-* **Frontend UI:** `React 18` + `Vite` + `Tailwind CSS v4`.
-* **Editor Core:** `Monaco Editor` (The core of VS Code).
-* **Local Backend API:** `Python / FastAPI` (acting as the local Gateway & AI orchestrator).
-* **Local Database:** `SQLite` (for Time-Travel Scrubbing, local checkpoints, and robust state management).
+## 1. Stack (implemented)
 
-## 3. Why is it different? (The "Ferrari" Features)
-Unlike standard AI coding assistants that rely on copy-pasting or cloud lock-in, Imhotep-OS has:
+| Layer | Technology |
+| --- | --- |
+| Desktop shell | Electron 43 (`electron/main.cjs`, CommonJS) |
+| Renderer | React 18 + TypeScript 7 (strict) + Vite 6 |
+| Styling | Tailwind CSS v4 |
+| Editor | Monaco Editor (`@monaco-editor/react`) |
+| Terminal | xterm.js + node-pty |
+| File watching | chokidar |
+| Packaging | electron-builder (NSIS, Windows) |
+| Quality gates | `tsc --noEmit`, ESLint 10 (Electron main/preload + tests), `node --test` |
 
-1. **Full OS & Local Machine Access:** It doesn't mock data. It directly reads the user's hard drive, creates folders, runs `npm` or `cargo` commands in a real integrated terminal, and tests the code locally.
-2. **Medjay Swarm Intelligence (Autonomous Agents):** It doesn't just answer questions. It dispatches multiple background sub-agents in parallel (e.g., one agent writes backend, another tests the frontend, and a QA agent checks for UI bugs).
-3. **The "Solve Autonomously" Dagger (Surgical Edits):** The user can visually point at any part of the UI or code, write a comment, and click "Solve". The AI independently finds the file, generates the exact localized `Diff` (Unified Diff or AST Edit), and applies the surgical fix without overwriting the entire file. Full files are NEVER regenerated.
-4. **Universal Run Studio (Live Preview):** A built-in panel containing an interactive device mockup (e.g., iPhone 16 Pro frame). The AI builds the code and runs the local dev server, and the result appears instantly inside the desktop app. No need to open external browsers.
-5. **Zero-Trust Security & OS Keychain:** Since the AI has full OS access, API keys (Claude/Gemini) are never stored in plain text. They are encrypted using the native OS Keychain (Windows Credential Manager / Apple Keychain). It also features a VS Code-style "Restricted Mode" that blocks autonomous code execution in untrusted folders.
+## 2. Process model
 
-## 4. The 5-Column Studio Interface
-The frontend is a masterfully crafted, highly dense 5-column grid layout designed for hardcore engineers:
-1. **Activity Bar:** Global navigation (Files, Search, Settings).
-2. **File Explorer:** Real-time sync with the local OS filesystem.
-3. **Monaco Code Editor + Integrated Terminal:** For manual code review and shell access.
-4. **Universal Run Studio (Live Mockup):** Visual output of the running application.
-5. **Imhotep AI Chat & Swarm Copilot:** The command center where the user talks to the agent and approves its actions.
+```
+Renderer (React, src/)
+   |  window.electronAPI (contextBridge, electron/preload.cjs)
+   |  ipcRenderer.invoke / send
+   v
+Main process (electron/main.cjs)
+   |-- lib/security.cjs    trusted sender check + URL/path/HTML helpers
+   |-- ipc/fs.cjs          files, dirs, search/replace, chokidar watcher
+   |-- ipc/git.cjs         git via execFile (argv arrays), shell.openExternal
+   |-- ipc/terminal.cjs    node-pty terminal listeners
+   |-- ipc/ts-watcher.cjs  background `tsc --noEmit --watch`
+   |-- ipc/os-agent.cjs    screen capture, mouse/keyboard, confirmed shell
+   |-- ipc/secrets.cjs     safeStorage-encrypted API key vault
+   |-- ipc/plugins.cjs     plugin store with hash-bound user approval
+   |-- ipc/chat.cjs        <project>/.imhotep/chat.json
+   |-- ipc/auth.cjs        optional Google OAuth (127.0.0.1:8440)
+   |-- ipc/system.cjs      local model server boot, system specs
+   |-- ipc/window.cjs      window controls, hardened preview window
+   |-- run-studio.cjs      project detection, dashboard + run servers
+   v
+Local HTTP servers (loopback only): Run Studio dashboard, simulator static
+server, OAuth callback server
+```
 
-## 5. Local & Sovereign AI Mentality
-It allows users to plug in their own API keys (Anthropic, Google) or connect to **Local Hardware Models** (Ollama / Qwen / DeepSeek) ensuring 100% privacy and zero data leakage. 
+### IPC security model
 
-## 6. Architectural Strictness (The 3-Layer Rule)
-All logic must be strictly decoupled:
-* **Frontend:** Dumb UI components, Monaco state, and Tailwind styling. NO file system or OS calls allowed directly in React.
-* **Backend Shell (Rust/Tauri or Electron):** OS-level IPC calls, Window management, Terminal PTY handling, and SQLite checkpointing.
-* **Python Gateway:** AI routing, AST Slicing, Token Cost Calculation, and the Zero Trust Vault middleware.
+- `electron/main.cjs` calls `trustWebContents(win.webContents)` only for
+  windows it creates itself. The splash window and preview window are never
+  trusted.
+- Every handler is registered through `registerHandle` / `registerListener`
+  from `electron/lib/security.cjs`. They reject calls unless the sender is a
+  trusted `webContents` **and** the call originates from its main frame
+  (`senderFrame` matches `mainFrame`), so iframes and `<webview>` contents
+  cannot call privileged IPC.
+- The main window uses `contextIsolation: true`, `nodeIntegration: false`,
+  `sandbox: true`. `will-navigate` and `setWindowOpenHandler` keep navigation
+  inside the app bundle and send external http(s) links to the system browser.
+- `will-attach-webview` strips any preload from embedded webviews and forces
+  sandboxing.
 
-## 7. The "Wow Factor" (UX & Immersive Features)
-1. **Hardware-Aware Local Model Hub:** An internal marketplace for downloading LLMs (like LM Studio). The system benchmarks the user's RAM and GPU (VRAM) to exclusively recommend models that run smoothly on their specific machine.
-2. **The Pharaonic Voice Engine:** Two-way voice communication where the AI speaks with the commanding, majestic voice of an ancient Egyptian god.
-3. **1-Click Magic Solve in Run Studio:** When a runtime error occurs in the embedded Web/Mobile preview, a single `[✨ Solve]` button appears. Clicking it dispatches the AI to analyze the stack trace, locate the fault, and surgically patch it without manual copy-pasting.
-4. **Project-Bound Chat History:** AI conversations are not a global mess. Every project directory maintains its own persistent, contextual chat history stored locally, so context is never lost when switching workspaces.
+### Secrets
 
----
-**Goal for the AI reading this:**
-Understand that you are assisting in building a Native Desktop IDE and Autonomous Agent Orchestrator. All solutions provided must adhere to native desktop constraints, real filesystem persistence, strict decoupling, and surgical diff-based code updates. Do NOT output full files for small changes.
+`ipc/secrets.cjs` stores `openRouterKey` and `googleKey` in
+`<userData>/secrets.json` as `safeStorage.encryptString(...)` base64 blobs.
+`safeStorage` maps to Windows DPAPI, macOS Keychain, or Linux libsecret.
+The renderer hydrates keys once on startup (`getSecrets`), keeps them in
+memory, and migrates legacy `localStorage` keys (`imhotep_or_key`,
+`imhotep_google_api_key`) into the vault before removing them. Browser-only
+previews (no `electronAPI`) still fall back to `localStorage`.
+
+### Run Studio and local servers
+
+`electron/run-studio.cjs` contains `detectProjectType`, the dashboard HTML
+generator, the simulator static server, and the `serve-folder` handler:
+
+- The run server binds to loopback. Each `serve-folder` session generates a
+  random 24-byte `apiToken`; all `/__api/*` requests must present it, and the
+  `Host` header must be a loopback host (blocks CSRF and DNS rebinding).
+- `/__api/run` only accepts `__OPEN_SIMULATOR__` or a command that
+  `detectProjectType(currentRunFolder).commands` reports for that project.
+- Static file paths pass through `resolveWithin`, which rejects traversal
+  outside the served root. Folder names/paths embedded in the dashboard are
+  HTML-escaped; the token is embedded with `serializeForScript`.
+- The detached preview window only accepts loopback http(s) URLs and runs
+  sandboxed without a preload.
+
+### OS Agent
+
+- `take-screenshot` uses `desktopCapturer`.
+- `os-action` accepts only `mouse_move`, `left_click`, `right_click`,
+  `type_text`, and `press_key`. Coordinates and text are validated and passed
+  to a static PowerShell script via base64-encoded environment variables; no
+  user/AI string is interpolated into script code. `type_text` uses the
+  clipboard and restores its previous contents.
+- `run-shell` shows a confirmation dialog with the exact command before
+  running, with a timeout and an output size cap.
+
+### Git
+
+All git IPC handlers use `execFile('git', [...args])` with argument arrays and
+`validateSafePath` on the working directory. Branch names are restricted to
+`^[A-Za-z0-9._/-]{1,200}$` and may not start with `-`. `git-log` clamps its
+limit to 1–500. This removes the previous shell-string interpolation.
+
+### Plugins
+
+Plugins live in `<userData>/plugins/<name>.js`. Names must match
+`^[A-Za-z0-9 _-]{1,64}$`. `plugin-load-all` hashes each file (SHA-256) and
+compares it with `<userData>/plugin-approvals.json`; unknown or modified files
+trigger a Block/Allow dialog. Plugin code still executes in the renderer page,
+so the approval prompt is the security boundary (there is no sandbox VM).
+
+### Sign-in
+
+- Default: local profile. The renderer stores `{ name, email, method: "local" }`
+  in `localStorage` (`imhotep_profile`) and sets `imhotep_google_auth`. No
+  password is requested; this is an on-device profile, not authentication.
+- Optional: Google OAuth. `ipc/auth.cjs` has no hardcoded client ID. It reads
+  `GOOGLE_CLIENT_ID`, then `<userData>/config.json`, then `./config.json`
+  (`googleClientId`). Without configuration it returns a clear error. The
+  implicit-flow token is exchanged for the user profile at Google's userinfo
+  endpoint and the result page HTML-escapes user data.
+
+## 3. Quality gates
+
+- `tsconfig.json`: strict TypeScript for `src/`.
+- `eslint.config.mjs`: recommended rules for `electron/**/*.cjs` and
+  `tests/**/*.cjs`. Note: `@typescript-eslint/parser` currently refuses to load
+  under TypeScript 7, so TSX files are gated by `tsc` rather than ESLint.
+- `tests/security.test.cjs` (`node --test`): URL allowlists, loopback check,
+  path traversal, HTML/script escaping, trusted-sender logic, OS Agent action
+  validation and key translation.
+- `tests/ipc.integration.test.cjs` (`node --test`): registers every IPC module
+  against an in-memory fake Electron and exercises real files, a real git
+  repository, the secrets vault and the Run Studio HTTP server (token auth,
+  command allowlist, traversal, DNS-rebinding Host check, SSE stream).
+- `tests/e2e.electron.cjs` (`npm run test:e2e`, after `npm run build`): launches
+  the real Electron binary with an isolated `IMHOTEP_USER_DATA_DIR`, drives the
+  built app over the Chrome DevTools Protocol, verifies the login flow, IPC
+  round-trips, Run Studio and renderer health, and saves screenshots to
+  `<temp>/opencode/e2e-*.png`.
+- `npm run verify` runs typecheck + lint + tests (unit + integration).
+
+## 4. Planned but NOT implemented
+
+These appeared in earlier planning documents and should not be assumed:
+
+- Rust/Tauri v2 shell (the app is Electron; Tauri was only a prototype idea).
+- Python/FastAPI local gateway.
+- SQLite database and time-travel checkpoints.
+- Direct AST editing / AST slicing (the agent uses whole-file read/write and
+  search/replace tools).
+- Vector or semantic RAG (only literal keyword search across files exists).
+- Parallel "Medjay Swarm" sub-agents and the "Solve" button in Run Studio.
+- Voice engine.
+- OS Credential Manager beyond Electron `safeStorage` (which already uses
+  DPAPI/Keychain/libsecret under the hood).
+
+## 5. Conventions
+
+- Renderer talks to the OS only through `window.electronAPI`; no Node APIs in
+  React code.
+- New IPC channels must be added in a module under `electron/ipc/` using
+  `registerHandle` or `registerListener`, and the channel exposed in
+  `electron/preload.cjs`.
+- Never build shell commands or PowerShell by string interpolation; pass
+  arguments as arrays or environment variables.
+- Keep `BoRooM_BRAIN.md` updated with behaviour changes and locked features.

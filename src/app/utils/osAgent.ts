@@ -92,8 +92,18 @@ Rules:
   let maxLoops = 15;
   let loops = 0;
   
-  const googleKey = localStorage.getItem('imhotep_google_api_key');
-  const openRouterKey = localStorage.getItem('imhotep_or_key');
+  // API keys come from the OS-encrypted vault (safeStorage) in Electron.
+  // localStorage is only a fallback for plain browser previews.
+  let googleKey: string | null = null;
+  let openRouterKey: string | null = null;
+  try {
+    const secrets = typeof electronAPI.getSecrets === 'function' ? await electronAPI.getSecrets() : null;
+    googleKey = secrets?.googleKey || localStorage.getItem('imhotep_google_api_key');
+    openRouterKey = secrets?.openRouterKey || localStorage.getItem('imhotep_or_key');
+  } catch {
+    googleKey = localStorage.getItem('imhotep_google_api_key');
+    openRouterKey = localStorage.getItem('imhotep_or_key');
+  }
 
   let history: any[] = [];
 

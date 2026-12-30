@@ -81,17 +81,17 @@ export default function TerminalPanel({ onClose, folderPath }: { onClose: () => 
   }, [folderPath]);
 
   return (
-    <div className="flex flex-col w-full h-[250px] shrink-0 border-t z-10" style={{ background: "#090a0d", borderColor: "rgba(212,175,55,0.15)" }}>
+    <div className="flex flex-col w-full h-[250px] shrink-0 border-t z-10" style={{ background: "var(--brand-ink-deep)", borderColor: "rgba(212,175,55,0.15)" }}>
       {/* Terminal Tab Header */}
       <div className="flex items-center justify-between px-4 h-8 border-b" style={{ borderColor: "rgba(212,175,55,0.1)" }}>
         <div className="flex items-center gap-4 h-full">
-          <div className="flex items-center gap-2 h-full border-b-[2px] cursor-pointer" style={{ borderColor: "#D4AF37", color: "#c8c8d4" }}>
+          <div className="flex items-center gap-2 h-full border-b-[2px] cursor-pointer" style={{ borderColor: "var(--brand-gold)", color: "var(--brand-text-soft)" }}>
             <span className="text-[11px] font-bold tracking-wider uppercase">Terminal</span>
           </div>
         </div>
         <div className="flex items-center gap-2">
-          <button onClick={onClose} className="text-[#6b6b80] hover:text-[#c8c8d4] p-1 rounded transition-colors">
-            <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
+          <button onClick={onClose} className="text-[var(--brand-text-muted)] hover:text-[var(--brand-text-soft)] p-1 rounded transition-colors">
+            <svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12" fill="none">
               <path d="M2 2L10 10M10 2L2 10" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
             </svg>
           </button>
