@@ -8,6 +8,14 @@
     <img src="https://img.shields.io/badge/Vite-6-646CFF?style=flat-square&logo=vite&logoColor=white" alt="Vite" />
     <img src="https://img.shields.io/badge/Tailwind_CSS-4-06B6D4?style=flat-square&logo=tailwindcss&logoColor=white" alt="Tailwind CSS" />
   </p>
+  <p>
+    <a href="https://github.com/BoRooM-Magdy/imhotep-os/releases/latest/download/Imhotep_OS_Setup.exe">
+      <img src="https://img.shields.io/badge/Download_for_Windows-Imhotep_OS_Setup.exe_(v1.0.2)-2EA44F?style=for-the-badge&logo=windows&logoColor=white" alt="Download Imhotep OS for Windows" />
+    </a>
+    <a href="https://github.com/BoRooM-Magdy/imhotep-os/releases/latest">
+      <img src="https://img.shields.io/badge/All_Releases-v1.0.2-1F6FEB?style=for-the-badge&logo=github&logoColor=white" alt="All Releases" />
+    </a>
+  </p>
 </div>
 
 ## What it is
